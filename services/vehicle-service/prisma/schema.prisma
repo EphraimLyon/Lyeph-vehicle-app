@@ -1,0 +1,89 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["vehicle"]
+}
+
+enum VehicleType {
+  CAR
+  SUV
+  VAN
+  PICKUP
+  MINIBUS
+
+  @@schema("vehicle")
+}
+
+enum Transmission {
+  AUTOMATIC
+  MANUAL
+
+  @@schema("vehicle")
+}
+
+enum FuelType {
+  PETROL
+  DIESEL
+  HYBRID
+  ELECTRIC
+
+  @@schema("vehicle")
+}
+
+enum VehicleStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
+  SUSPENDED
+  ARCHIVED
+
+  @@schema("vehicle")
+}
+
+model Vehicle {
+  id                 String        @id @default(uuid()) @db.Uuid
+  ownerId            String        @db.Uuid
+  make               String        @db.VarChar(80)
+  model              String        @db.VarChar(100)
+  year               Int
+  registrationNumber String        @unique @db.VarChar(30)
+  vehicleType        VehicleType
+  transmission       Transmission
+  fuelType           FuelType
+  seats              Int
+  description        String?       @db.Text
+  state              String        @db.VarChar(80)
+  city               String        @db.VarChar(100)
+  dailyRate          Decimal       @db.Decimal(12, 2)
+  currency           String        @default("NGN") @db.VarChar(3)
+  status             VehicleStatus @default(DRAFT)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  images             VehicleImage[]
+
+  @@index([ownerId])
+  @@index([status, state, city])
+  @@index([make, model])
+  @@map("vehicles")
+  @@schema("vehicle")
+}
+
+model VehicleImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  vehicleId String   @db.Uuid
+  url       String   @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@schema("vehicle")
+}
