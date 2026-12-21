@@ -4,11 +4,10 @@
 .env.*
 **/.env
 **/.env.*
-**/node_modules
 **/.venv
 **/__pycache__
 **/*.pyc
-**/dist
+services/vehicle-service/dist
 **/coverage
 **/.next
 **/.turbo

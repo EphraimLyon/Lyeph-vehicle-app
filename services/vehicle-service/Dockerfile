@@ -1,21 +1,18 @@
 FROM node:20-bookworm-slim
 
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
-
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY services/vehicle-service/package.json ./services/vehicle-service/package.json
-COPY services/vehicle-service/prisma ./services/vehicle-service/prisma
-
-RUN corepack pnpm install --frozen-lockfile --filter vehicle-service...
-
+# Copy the existing pnpm dependency store and workspace links.
+COPY node_modules ./node_modules
 COPY services/vehicle-service ./services/vehicle-service
 
 WORKDIR /app/services/vehicle-service
 
-RUN corepack pnpm exec prisma generate
-RUN corepack pnpm run build
+# Generate Prisma Client for the container environment and compile NestJS.
+RUN ./node_modules/.bin/prisma generate
+RUN ./node_modules/.bin/nest build
 
 ENV NODE_ENV=production
 ENV PORT=3000

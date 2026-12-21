@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import jwksRsa from 'jwks-rsa';
+import * as jwksRsa from 'jwks-rsa';
 
 interface KeycloakJwtPayload {
   sub: string;
